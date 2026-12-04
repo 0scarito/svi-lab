@@ -48,10 +48,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import least_squares
 
 from .chain import ChainSlice
-from .svi import SVIParams, svi_total_variance
+from .svi import SVIParams, multistart_least_squares
 
 
 def phi_power_law(theta: np.ndarray, eta: float, gamma: float) -> np.ndarray:
@@ -144,16 +143,7 @@ def fit_ssvi(slices: list[ChainSlice]) -> SSVIFit:
     lb = [-0.999, 1e-3, 0.05]
     ub = [0.999, 1.0, 0.5]  # gamma <= 1/2: the provably-global no-arb zone
     starts = [[-0.7, 0.5, 0.45], [-0.3, 0.8, 0.3], [0.0, 0.3, 0.5]]
-    best = None
-    for x0 in starts:
-        try:
-            r = least_squares(residuals, x0, bounds=(lb, ub), method="trf")
-        except Exception:
-            continue
-        if best is None or r.cost < best.cost:
-            best = r
-    if best is None:
-        raise RuntimeError("SSVI fit failed from every start")
+    best = multistart_least_squares(residuals, starts, lb, ub)
 
     rho, eta, gamma = unpack(best.x)
     per_slice = np.array(
@@ -205,10 +195,3 @@ def check_static_arbitrage(fit: SSVIFit, n_grid: int = 400) -> dict[str, bool]:
         "curvature_le_4": c4,
         "all": c1 and c2 and c3 and c4,
     }
-
-
-def ssvi_slice_total_variance(fit: SSVIFit, i: int, k: np.ndarray) -> np.ndarray:
-    """Convenience: w(k) of fitted slice i via the raw-SVI mapping (Lemma 3.1).
-    Identical to ssvi_total_variance by construction — used in tests to prove
-    the mapping, and in verification to reuse the raw-SVI g-function."""
-    return svi_total_variance(k, fit.slice_params(i))

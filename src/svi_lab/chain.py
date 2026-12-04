@@ -28,10 +28,6 @@ class ChainSlice:
     iv: np.ndarray       # implied vols as fetched
 
 
-def _mid(df: pd.DataFrame) -> pd.Series:
-    return (df["bid"] + df["ask"]) / 2.0
-
-
 def parity_forward(calls: pd.DataFrame, puts: pd.DataFrame) -> float | None:
     """Forward from put-call parity at the strike where |C - P| is smallest.
 

@@ -31,8 +31,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .ssvi import SSVIFit
-from .svi import SliceFit, SVIParams, g_function, svi_total_variance
+from .svi import SVIParams, g_function, svi_total_variance
 
 
 def risk_neutral_density(k: np.ndarray, params: SVIParams) -> np.ndarray:
@@ -84,24 +83,3 @@ def density_stats(k_grid: np.ndarray, params: SVIParams) -> tuple[float, float, 
     second = _trapezoid(k * k * p, k) / total_mass
     variance = second - mean * mean
     return total_mass, mean, variance
-
-
-def slice_density(
-    k: np.ndarray,
-    fit: SliceFit | SSVIFit,
-    i: int | None = None,
-) -> np.ndarray:
-    """Risk-neutral density for a fitted object, dispatching on its type.
-
-    - ``SliceFit`` (raw per-expiry fit): pass the fit; ``i`` is ignored.
-    - ``SSVIFit`` (whole surface): pass the fit and the slice index ``i`` — the
-      SSVI slice is mapped to raw-SVI params via Lemma 3.1, then reuses the same
-      closed form.
-    """
-    if isinstance(fit, SSVIFit):
-        if i is None:
-            raise ValueError("SSVIFit is a surface; pass the slice index i")
-        params = fit.slice_params(i)
-    else:
-        params = fit.params
-    return risk_neutral_density(k, params)

@@ -34,9 +34,6 @@ class SVIParams:
     m: float
     sigma: float
 
-    def as_tuple(self) -> tuple[float, float, float, float, float]:
-        return (self.a, self.b, self.rho, self.m, self.sigma)
-
 
 def svi_total_variance(k: np.ndarray, p: SVIParams) -> np.ndarray:
     """w(k): raw SVI total implied variance."""
@@ -50,7 +47,7 @@ def svi_derivatives(k: np.ndarray, p: SVIParams) -> tuple[np.ndarray, np.ndarray
     k = np.asarray(k, dtype=float)
     d = k - p.m
     root = np.sqrt(d * d + p.sigma**2)
-    w = p.a + p.b * (p.rho * d + root)
+    w = svi_total_variance(k, p)
     w1 = p.b * (p.rho + d / root)
     w2 = p.b * p.sigma**2 / root**3
     return w, w1, w2
@@ -76,6 +73,23 @@ class SliceFit:
     n_quotes: int
     g_min: float                # min of g on the diagnostic grid
     butterfly_arbitrage_free: bool
+
+
+def multistart_least_squares(residuals, starts, lb, ub):
+    """Bounded least squares from several starts; the lowest-cost result wins.
+
+    Raw SVI and SSVI both have local minima, so one start is not enough. A start
+    with non-finite residuals makes scipy raise ValueError and is skipped.
+    """
+    results = []
+    for x0 in starts:
+        try:
+            results.append(least_squares(residuals, np.clip(x0, lb, ub), bounds=(lb, ub)))
+        except ValueError:
+            continue
+    if not results:
+        raise RuntimeError("fit failed from every start")
+    return min(results, key=lambda r: r.cost)
 
 
 def fit_svi_slice(
@@ -107,17 +121,7 @@ def fit_svi_slice(
         [max(w_mkt.min() * 0.9, 1e-8), 0.3, -0.7, float(k[np.argmin(w_mkt)]), 0.2],
         [1e-6, 0.05, 0.0, 0.0, 0.5],
     ]
-    best = None
-    for x0 in starts:
-        x0 = np.clip(x0, lb, ub)
-        try:
-            res = least_squares(residuals, x0, bounds=(lb, ub), method="trf")
-        except Exception:
-            continue
-        if best is None or res.cost < best.cost:
-            best = res
-    if best is None:
-        raise RuntimeError("SVI fit failed from every start")
+    best = multistart_least_squares(residuals, starts, lb, ub)
 
     params = SVIParams(*best.x)
     rmse = float(np.sqrt(np.mean((svi_total_variance(k, params) - w_mkt) ** 2)))

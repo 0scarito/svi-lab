@@ -65,7 +65,7 @@ print(f"mass={mass:.4f}  mean={mean:+.4f}  var={var:.4f}")   # mass=1.0000  mean
 print(f"peak={risk_neutral_density(k, params).max():.2f}")   # peak=18.57  (front SPY expiry, 2026-07-25)
 ```
 
-`density_stats` returns `(total_mass, mean, variance)` by trapezoid integration; `slice_density(k, fit[, i])` takes a fitted `SliceFit` or `SSVIFit` directly. On the live 2026-07-25 SPY snapshot every expiry integrated to 1.0000 for both parameterizations — the arbitrage-free SSVI densities (dashed) are visibly more peaked than the raw fits (3 global parameters vs 5 per expiry), the same fit-for-consistency trade, now read off the density.
+`density_stats` returns `(total_mass, mean, variance)` by trapezoid integration; for a fitted object, pass `fit.params` (raw SVI) or `ssvi.slice_params(i)` to `risk_neutral_density`. On the live 2026-07-25 SPY snapshot every expiry integrated to 1.0000 for both parameterizations — the arbitrage-free SSVI densities (dashed) are visibly more peaked than the raw fits (3 global parameters vs 5 per expiry), the same fit-for-consistency trade, now read off the density.
 
 ## Local volatility
 

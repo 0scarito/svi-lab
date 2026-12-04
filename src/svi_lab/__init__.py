@@ -1,7 +1,7 @@
 """svi-lab: arbitrage-checked SVI smiles fitted to real option chains."""
 
 from .chain import ChainSlice, fetch_slices, parity_forward, slice_from_frames
-from .density import density_stats, risk_neutral_density, slice_density
+from .density import density_stats, risk_neutral_density
 from .localvol import local_variance, local_vol, local_vol_surface
 from .ssvi import (
     SSVIFit,
@@ -44,7 +44,6 @@ __all__ = [
     "parity_forward",
     "phi_power_law",
     "risk_neutral_density",
-    "slice_density",
     "slice_from_frames",
     "ssvi_slice_params",
     "ssvi_total_variance",

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass
 
 from .chain import ChainSlice
@@ -28,8 +27,8 @@ class FittedSurface:
         lines.append(f"  calendar violations on grid: {self.calendar_violations}")
         return "\n".join(lines)
 
-    def to_json(self) -> str:
-        payload = {
+    def to_dict(self) -> dict:
+        return {
             "ticker": self.ticker,
             "asof": self.asof,
             "calendar_violations": self.calendar_violations,
@@ -47,7 +46,6 @@ class FittedSurface:
                 for s, f in zip(self.slices, self.fits)
             ],
         }
-        return json.dumps(payload, indent=2)
 
 
 def fit_surface(ticker: str, asof: str, slices: list[ChainSlice]) -> FittedSurface:

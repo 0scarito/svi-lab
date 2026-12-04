@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Simplified without changing any fit, number or chart: one multi-start fitter
+  for raw SVI and SSVI, shared plot helpers, `scripts/refresh.py` split into steps.
+- Removed `slice_density` (use `risk_neutral_density` with `fit.params` or
+  `ssvi.slice_params(i)`) and unused helpers. `FittedSurface.to_json` is now `to_dict`.
+
 ## 0.4.0 — 2026-07-26
 
 - **Dupire local volatility** (`svi_lab.localvol`) — the local-vol surface from
