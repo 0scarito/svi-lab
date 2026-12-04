@@ -10,7 +10,7 @@ Latest machine-readable snapshot: [`data/latest.json`](data/latest.json).
 
 ## What it does
 
-For each listed expiry (7–400 days out):
+For the first 8 usable expiries at least 7 days out (SPY lists so many that this reaches only two to three months; `max_expiries` in `fetch_slices` changes it):
 
 1. **Cleans the chain** — live bid/ask only, IV sanity bounds, minimum quote count; builds an OTM slice (puts below the forward, calls above).
 2. **Implies the forward** from put–call parity at the strike where |C − P| is smallest (r ≈ 0 over these tenors, documented approximation).
@@ -42,7 +42,7 @@ Two constraints are enforced *inside* the optimizer, not checked after:
 - **η(1+|ρ|) ≤ 2** via reparameterization — the paper's condition for a surface "completely free of static arbitrage";
 - **γ ≤ ½** — a subtlety the tests caught: for γ > ½, Corollary 4.1's condition 4 (θφ²(1+|ρ|) ≤ 4) diverges as θ → 0, so the guarantee would only hold on the fitted maturity range. Capped at ½, all four no-arbitrage conditions hold for *every* θ > 0 (short derivation in `ssvi.py`'s docstring).
 
-Verification is shared, not duplicated: every SSVI slice is converted to raw-SVI parameters via the paper's Lemma 3.1 (a = θ(1−ρ²)/2, b = θφ/2, m = −ρ/φ, σ = √(1−ρ²)/φ) and pushed through the **same g-function** used to flag the raw fits. A hostile-data test generates quotes *outside* the arb-free zone and asserts the fit still returns a bound-respecting, statically-arbitrage-free surface — worse RMSE, never arbitrage. The trade is explicit: 3 parameters versus 5 per expiry means SSVI fits each smile a little worse than raw SVI; the comparison table in `data/latest.json` (refreshed nightly) shows both, per expiry.
+Verification is shared, not duplicated: every SSVI slice is converted to raw-SVI parameters via the paper's Lemma 3.1 (a = θ(1−ρ²)/2, b = θφ/2, m = −ρ/φ, σ = √(1−ρ²)/φ) and pushed through the **same g-function** used to flag the raw fits. A hostile-data test generates quotes *outside* the arb-free zone and asserts the fit still returns a bound-respecting, statically-arbitrage-free surface — worse RMSE, never arbitrage. The trade is explicit: 3 parameters versus 5 per expiry means SSVI fits each smile worse than raw SVI (5 to 8 times the RMSE per expiry in the 2026-09-22 snapshot); the comparison table in `data/latest.json` (refreshed nightly) shows both, per expiry.
 
 ## Risk-neutral density
 
@@ -127,7 +127,5 @@ pytest                            # network-free test suite
 - Gatheral & Jacquier (2014), *Arbitrage-free SVI volatility surfaces*, Quantitative Finance 14(1).
 - Gatheral (2006), *The Volatility Surface: A Practitioner's Guide* — the SVI risk-neutral density and Dupire local-variance closed forms.
 - Breeden & Litzenberger (1978), *Prices of State-Contingent Claims Implicit in Option Prices*, Journal of Business 51(4).
-- Breeden & Litzenberger (1978), *Prices of State-Contingent Claims Implicit in Option Prices*, Journal of Business 51(4).
-- Gatheral (2006), *The Volatility Surface: A Practitioner's Guide*, Wiley — SVI closed-form risk-neutral density.
 
 MIT © Oscar Caudreliez
